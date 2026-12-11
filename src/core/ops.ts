@@ -217,11 +217,6 @@ export const addEdgeBend = (diagram: Diagram, id: string, segmentIndex: number, 
   return withManualCoordinates(diagram, id, current.anchors, next);
 };
 
-export const resetEdgeRoutes = (diagram: Diagram, ids: ReadonlySet<string>): Diagram => ({
-  ...diagram,
-  edges: diagram.edges.map((edge) => (ids.has(edge.id) ? { ...edge, segments: null } : edge)),
-});
-
 export const deleteItems = (diagram: Diagram, nodeIds: ReadonlySet<string>, edgeIds: ReadonlySet<string>): Diagram => ({
   ...diagram,
   nodes: diagram.nodes.filter((node) => !nodeIds.has(node.id)),

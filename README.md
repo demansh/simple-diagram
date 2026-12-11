@@ -12,7 +12,7 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 - Fixed palette of 8 fill/border color pairs plus a transparent style for plain text labels
 - Orthogonal connectors with arrows, attached to side centers
 - Line jumps where connectors cross
-- Manual route editing: drag middle segments, double-click a connector to add a bend, "Reset route" to go back to auto
+- Manual route editing: drag middle segments, double-click a connector to add a bend
 - Undo/redo, dirty state and save are handled by VS Code
 
 ## Usage

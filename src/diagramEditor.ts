@@ -73,9 +73,6 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider {
   <button id="add-node" title="Add rectangle (or double-click on the canvas)">+ Rectangle</button>
   <span class="separator"></span>
   <div id="palette" class="palette"></div>
-  <span class="separator"></span>
-  <button id="reset-route" title="Restore automatic route for selected connections">Reset route</button>
-  <button id="delete" title="Delete selection (Delete / Backspace)">Delete</button>
   <span class="hint">Double-click: add / edit text / add bend · Drag a port dot to connect · Shift/Cmd+click: multi-select</span>
 </div>
 <div id="error" class="error" hidden></div>

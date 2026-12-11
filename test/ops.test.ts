@@ -11,7 +11,6 @@ import {
   moveNodes,
   overlapsOtherNodes,
   reconnectEdge,
-  resetEdgeRoutes,
   setNodeText,
 } from "../src/core/ops.ts";
 
@@ -192,7 +191,7 @@ describe("addEdgeBend", () => {
   });
 });
 
-describe("reconnectEdge and resetEdgeRoutes", () => {
+describe("reconnectEdge", () => {
   it("should move an end to another node and reset the manual route", () => {
     // GIVEN
     const withThird: Diagram = { ...moveEdgeSegment(connected(), "e1", middleSegmentIndex, 200)!, nodes: [...connected().nodes, node("n3", 300, 400)] };
@@ -207,17 +206,6 @@ describe("reconnectEdge and resetEdgeRoutes", () => {
   it("should reject connecting both ends to the same node", () => {
     // GIVEN / WHEN / THEN
     expect(reconnectEdge(connected(), "e1", "to", { node: "n1", side: "top" })).toBeNull();
-  });
-
-  it("should clear manual segments on reset", () => {
-    // GIVEN
-    const diagram = moveEdgeSegment(connected(), "e1", middleSegmentIndex, 200)!;
-
-    // WHEN
-    const reset = resetEdgeRoutes(diagram, new Set(["e1"]));
-
-    // THEN
-    expect(reset.edges[0]!.segments).toBeNull();
   });
 });
 

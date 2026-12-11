@@ -41,7 +41,6 @@ import {
   nodeAt,
   overlapsOtherNodes,
   reconnectEdge,
-  resetEdgeRoutes,
   setNodeColor,
   setNodeText,
   type EdgeEndName,
@@ -96,8 +95,6 @@ const textEditor = requireElement<HTMLTextAreaElement>("text-editor");
 const errorBanner = requireElement<HTMLDivElement>("error");
 const paletteElement = requireElement<HTMLDivElement>("palette");
 const addNodeButton = requireElement<HTMLButtonElement>("add-node");
-const resetRouteButton = requireElement<HTMLButtonElement>("reset-route");
-const deleteButton = requireElement<HTMLButtonElement>("delete");
 
 let diagram: Diagram = emptyDiagram();
 let isReady = false;
@@ -233,8 +230,6 @@ const updateToolbar = (): void => {
     swatch.disabled = !isReady;
   }
   addNodeButton.disabled = !isReady;
-  resetRouteButton.disabled = !isReady || selectedEdges.size === 0;
-  deleteButton.disabled = !isReady || (selectedNodes.size === 0 && selectedEdges.size === 0);
 };
 
 const positionTextEditor = (): void => {
@@ -625,8 +620,6 @@ const addNodeFromToolbar = (): void => {
 
 buildPalette();
 addNodeButton.addEventListener("click", addNodeFromToolbar);
-resetRouteButton.addEventListener("click", () => publish(resetEdgeRoutes(diagram, selectedEdges)));
-deleteButton.addEventListener("click", deleteSelection);
 canvas.addEventListener("pointerdown", handlePointerDown);
 canvas.addEventListener("pointermove", handlePointerMove);
 canvas.addEventListener("pointerup", handlePointerUp);
