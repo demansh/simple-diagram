@@ -1,0 +1,194 @@
+:root {
+  --sd-accent: #0969da;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--vscode-panel-border, transparent);
+  flex-wrap: wrap;
+}
+
+.toolbar button {
+  font: inherit;
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 3px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.toolbar button:hover:not(:disabled) {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.separator {
+  width: 1px;
+  height: 20px;
+  background: var(--vscode-panel-border, #8884);
+}
+
+.palette {
+  display: flex;
+  gap: 4px;
+}
+
+.toolbar .swatch {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 4px;
+}
+
+.toolbar .swatch.active {
+  outline: 2px solid var(--vscode-focusBorder, var(--sd-accent));
+  outline-offset: 1px;
+}
+
+.hint {
+  margin-left: auto;
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+.error {
+  padding: 8px 12px;
+  color: var(--vscode-errorForeground);
+  background: var(--vscode-inputValidation-errorBackground);
+  border-bottom: 1px solid var(--vscode-inputValidation-errorBorder);
+}
+
+.viewport {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  outline: none;
+}
+
+#canvas {
+  display: block;
+  user-select: none;
+  touch-action: none;
+}
+
+.text-editor {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1.5px solid;
+  border-radius: 4px;
+  outline: 2px solid var(--sd-accent);
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  text-align: center;
+  color: #1f2328;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sd-node {
+  cursor: move;
+}
+
+.sd-edge {
+  cursor: pointer;
+}
+
+.sd-selection {
+  fill: none;
+  stroke: var(--sd-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.sd-edge-selection {
+  fill: none;
+  stroke: var(--sd-accent);
+  stroke-width: 5;
+  stroke-opacity: 0.35;
+  pointer-events: none;
+}
+
+.sd-port {
+  fill: #ffffff;
+  stroke: var(--sd-accent);
+  stroke-width: 1.5;
+  cursor: crosshair;
+}
+
+.sd-port:hover {
+  fill: var(--sd-accent);
+}
+
+.sd-handle {
+  fill: var(--sd-accent);
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.sd-handle-horizontal {
+  cursor: ns-resize;
+}
+
+.sd-handle-vertical {
+  cursor: ew-resize;
+}
+
+.sd-end-handle {
+  fill: #ffffff;
+  stroke: var(--sd-accent);
+  stroke-width: 2;
+  cursor: move;
+}
+
+.sd-preview {
+  fill: none;
+  stroke: var(--sd-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+.sd-target {
+  fill: var(--sd-accent);
+  fill-opacity: 0.12;
+  stroke: var(--sd-accent);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.sd-target-port {
+  fill: var(--sd-accent);
+  pointer-events: none;
+}

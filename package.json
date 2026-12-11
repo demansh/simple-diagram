@@ -1,0 +1,84 @@
+{
+  "name": "simple-diagram",
+  "displayName": "Simple Diagram",
+  "description": "Lightweight diagram editor: rectangles, orthogonal connectors with line jumps, stored as SVG embeddable in Markdown",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "simpleDiagram.editor",
+        "displayName": "Simple Diagram",
+        "selector": [
+          {
+            "filenamePattern": "*.diagram.svg"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "simpleDiagram.newDiagram",
+        "title": "New Diagram",
+        "category": "Simple Diagram"
+      },
+      {
+        "command": "simpleDiagram.insertDiagram",
+        "title": "Insert Diagram",
+        "category": "Simple Diagram",
+        "icon": "$(type-hierarchy)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "simpleDiagram.insertDiagram",
+          "when": "editorLangId == markdown"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "simpleDiagram.insertDiagram",
+          "when": "editorLangId == markdown",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "simpleDiagram.insertDiagram",
+          "when": "editorLangId == markdown",
+          "group": "navigation@90"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies --skip-license --allow-missing-repository --out simple-diagram.vsix",
+    "install-extension": "npm run package && code --install-extension simple-diagram.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/vscode": "~1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
