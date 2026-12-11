@@ -6,6 +6,7 @@ import {
   nodeSize,
   orientationAt,
   portPoint,
+  rectFromPoints,
   rectCenter,
   segmentEndpoints,
   segmentLength,
@@ -39,6 +40,8 @@ import {
   moveEdgeSegment,
   moveNodes,
   nodeAt,
+  edgesInRect,
+  nodesInRect,
   overlapsOtherNodes,
   reconnectEdge,
   setNodeColor,
@@ -71,6 +74,13 @@ type Interaction =
       readonly edgeId: string;
       readonly end: EdgeEndName;
       readonly pointer: Point;
+    }
+  | {
+      readonly kind: "selecting";
+      readonly origin: Point;
+      readonly pointer: Point;
+      readonly baseNodes: ReadonlySet<string>;
+      readonly baseEdges: ReadonlySet<string>;
     };
 
 const PORT_RADIUS = 5;
@@ -211,6 +221,10 @@ const renderOverlay = (layout: DiagramLayout): string => {
   const [onlySelectedEdge] = selectedEdges;
   if (selectedEdges.size === 1 && onlySelectedEdge && (interaction.kind === "idle" || interaction.kind === "movingSegment")) {
     parts.push(renderEdgeHandles(onlySelectedEdge, layout));
+  }
+  if (interaction.kind === "selecting") {
+    const area = rectFromPoints(interaction.origin, interaction.pointer);
+    parts.push(`<rect class="sd-marquee" x="${area.x}" y="${area.y}" width="${area.width}" height="${area.height}"/>`);
   }
   if (interaction.kind === "connecting") {
     const rect = layout.rects.get(interaction.fromNode);
@@ -404,8 +418,15 @@ const handlePointerDown = (event: PointerEvent): void => {
   } else if (edgeId) {
     if (isMultiSelect(event)) selectedEdges = toggle(selectedEdges, edgeId);
     else selectOnly([], [edgeId]);
-  } else if (!isMultiSelect(event)) {
-    selectOnly([], []);
+  } else {
+    if (!isMultiSelect(event)) selectOnly([], []);
+    beginPointerInteraction(event, {
+      kind: "selecting",
+      origin: point,
+      pointer: point,
+      baseNodes: new Set(selectedNodes),
+      baseEdges: new Set(selectedEdges),
+    });
   }
   render();
 };
@@ -443,6 +464,16 @@ const handlePointerMove = (event: PointerEvent): void => {
       interaction = { ...interaction, pointer: point };
       render();
       return;
+    case "selecting": {
+      interaction = { ...interaction, pointer: point };
+      const area = rectFromPoints(interaction.origin, point);
+      selectOnly(
+        [...interaction.baseNodes, ...nodesInRect(diagram, area)],
+        [...interaction.baseEdges, ...edgesInRect(diagram, area)],
+      );
+      render();
+      return;
+    }
   }
 };
 
@@ -485,6 +516,8 @@ const handlePointerUp = (event: PointerEvent): void => {
     case "reconnecting":
       finishReconnection(finished.edgeId, finished.end, point);
       break;
+    case "selecting":
+      break;
     case "idle":
       return;
   }
@@ -493,6 +526,7 @@ const handlePointerUp = (event: PointerEvent): void => {
 
 const handlePointerCancel = (): void => {
   if (interaction.kind === "movingNodes" || interaction.kind === "movingSegment") diagram = interaction.base;
+  if (interaction.kind === "selecting") selectOnly([...interaction.baseNodes], [...interaction.baseEdges]);
   interaction = IDLE;
   render();
 };

@@ -47,6 +47,25 @@ const BEND_OFFSET = 2 * GRID;
 export const nodeAt = (diagram: Diagram, point: Point, margin = 0): DiagramNode | undefined =>
   diagram.nodes.findLast((node) => rectContains(nodeRect(node), point, margin));
 
+export const nodesInRect = (diagram: Diagram, area: Rect): string[] =>
+  diagram.nodes.filter((node) => rectsOverlap(nodeRect(node), area)).map((node) => node.id);
+
+const segmentTouchesRect = (a: Point, b: Point, area: Rect): boolean =>
+  Math.min(a.x, b.x) <= area.x + area.width &&
+  Math.max(a.x, b.x) >= area.x &&
+  Math.min(a.y, b.y) <= area.y + area.height &&
+  Math.max(a.y, b.y) >= area.y;
+
+export const edgesInRect = (diagram: Diagram, area: Rect): string[] => {
+  const { routes } = layoutDiagram(diagram);
+  return diagram.edges
+    .filter((edge) => {
+      const points = routes.get(edge.id)?.points ?? [];
+      return points.slice(1).some((point, index) => segmentTouchesRect(points[index]!, point, area));
+    })
+    .map((edge) => edge.id);
+};
+
 export const overlapsOtherNodes = (diagram: Diagram, ids: ReadonlySet<string>): boolean => {
   const moved = diagram.nodes.filter((node) => ids.has(node.id)).map(nodeRect);
   const others = diagram.nodes.filter((node) => !ids.has(node.id)).map(nodeRect);

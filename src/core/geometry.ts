@@ -82,6 +82,13 @@ export const rectContains = (rect: Rect, point: Point, margin = 0): boolean =>
   point.y >= rect.y - margin &&
   point.y <= rect.y + rect.height + margin;
 
+export const rectFromPoints = (a: Point, b: Point): Rect => ({
+  x: Math.min(a.x, b.x),
+  y: Math.min(a.y, b.y),
+  width: Math.abs(a.x - b.x),
+  height: Math.abs(a.y - b.y),
+});
+
 export const unionRects = (rects: readonly Rect[]): Rect | null => {
   if (rects.length === 0) return null;
   const minX = Math.min(...rects.map((rect) => rect.x));

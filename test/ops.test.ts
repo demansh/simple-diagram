@@ -9,6 +9,8 @@ import {
   findFreeSpot,
   moveEdgeSegment,
   moveNodes,
+  edgesInRect,
+  nodesInRect,
   overlapsOtherNodes,
   reconnectEdge,
   setNodeText,
@@ -83,6 +85,48 @@ describe("moveNodes", () => {
 
     // THEN
     expect(moved.edges[0]!.segments).toBeNull();
+  });
+});
+
+describe("nodesInRect", () => {
+  it("should return nodes touched by the selection box", () => {
+    // GIVEN
+    const diagram: Diagram = {
+      version: 1,
+      nodes: [node("n1", 0, 0), node("n2", 200, 0), node("n3", 0, 200)],
+      edges: [],
+    };
+
+    // WHEN
+    const ids = nodesInRect(diagram, { x: 60, y: -10, width: 160, height: 30 });
+
+    // THEN
+    expect(ids).toEqual(["n1", "n2"]);
+  });
+
+  it("should return nothing for an empty area", () => {
+    // GIVEN / WHEN / THEN
+    expect(nodesInRect(connected(), { x: 500, y: 500, width: 10, height: 10 })).toEqual([]);
+  });
+});
+
+describe("edgesInRect", () => {
+  it("should return edges whose route passes through the selection box", () => {
+    // GIVEN
+    const diagram = connected();
+    const route = layoutDiagram(diagram).routes.get("e1")!;
+    const middle = route.points[2]!;
+
+    // WHEN
+    const ids = edgesInRect(diagram, { x: middle.x - 5, y: middle.y - 50, width: 10, height: 10 });
+
+    // THEN
+    expect(ids).toEqual(["e1"]);
+  });
+
+  it("should not return edges outside the selection box", () => {
+    // GIVEN / WHEN / THEN
+    expect(edgesInRect(connected(), { x: 500, y: 500, width: 10, height: 10 })).toEqual([]);
   });
 });
 

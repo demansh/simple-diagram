@@ -184,6 +184,15 @@ body {
   cursor: move;
 }
 
+.sd-marquee {
+  fill: var(--sd-accent);
+  fill-opacity: 0.08;
+  stroke: var(--sd-accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
 .sd-preview {
   fill: none;
   stroke: var(--sd-accent);

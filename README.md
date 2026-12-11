@@ -27,7 +27,7 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 | Bend connector                | Select connector, drag square handles; double-click to add a bend |
 | Color                         | Select rectangles and click a swatch                             |
 | Move                          | Drag, or arrow keys (`Shift` for larger steps)                   |
-| Multi-select / select all     | `Shift+click` or `Cmd/Ctrl+click` / `Cmd/Ctrl+A`                                     |
+| Multi-select / select all     | Drag a selection box on empty space, `Shift+click` or `Cmd/Ctrl+click` / `Cmd/Ctrl+A`                                     |
 | Delete                        | `Delete` / `Backspace`                                           |
 
 ## Development
