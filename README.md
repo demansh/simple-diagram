@@ -9,7 +9,7 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 ## Features
 
 - Rectangles with auto-size by text (monospace font, manual line breaks)
-- Fixed palette of 8 fill/border color pairs
+- Fixed palette of 8 fill/border color pairs plus a transparent style for plain text labels
 - Orthogonal connectors with arrows, attached to side centers
 - Line jumps where connectors cross
 - Manual route editing: drag middle segments, double-click a connector to add a bend, "Reset route" to go back to auto
@@ -28,7 +28,7 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 | Bend connector                | Select connector, drag square handles; double-click to add a bend |
 | Color                         | Select rectangles and click a swatch                             |
 | Move                          | Drag, or arrow keys (`Shift` for larger steps)                   |
-| Multi-select / select all     | `Shift+click` / `Cmd/Ctrl+A`                                     |
+| Multi-select / select all     | `Shift+click` or `Cmd/Ctrl+click` / `Cmd/Ctrl+A`                                     |
 | Delete                        | `Delete` / `Backspace`                                           |
 
 ## Development

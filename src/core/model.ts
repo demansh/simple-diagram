@@ -11,18 +11,26 @@ export const MAX_TEXT_LENGTH = 2000;
 export const FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
 export const TEXT_COLOR = "#1f2328";
 export const EDGE_COLOR = "#424a53";
-export const BACKGROUND_COLOR = "#ffffff";
+export const BACKGROUND_COLOR = "#f3f4f6";
+export const TRANSPARENT_OUTLINE_COLOR = "#8c959f";
+
+export interface PaletteEntry {
+  readonly fill: string;
+  readonly stroke: string;
+  readonly swatch: string;
+}
 
 export const PALETTE = {
-  white: { fill: "#ffffff", stroke: "#1f2328" },
-  gray: { fill: "#eaeef2", stroke: "#57606a" },
-  blue: { fill: "#ddf4ff", stroke: "#0969da" },
-  green: { fill: "#dafbe1", stroke: "#1a7f37" },
-  yellow: { fill: "#fff8c5", stroke: "#9a6700" },
-  orange: { fill: "#fff1e5", stroke: "#bc4c00" },
-  red: { fill: "#ffebe9", stroke: "#cf222e" },
-  purple: { fill: "#fbefff", stroke: "#8250df" },
-} as const satisfies Record<string, { readonly fill: string; readonly stroke: string }>;
+  white: { fill: "#ffffff", stroke: "#1f2328", swatch: "#ffffff" },
+  gray: { fill: "#eaeef2", stroke: "#57606a", swatch: "#8c959f" },
+  blue: { fill: "#ddf4ff", stroke: "#0969da", swatch: "#0969da" },
+  green: { fill: "#dafbe1", stroke: "#1a7f37", swatch: "#1a7f37" },
+  yellow: { fill: "#fff8c5", stroke: "#9a6700", swatch: "#d4a72c" },
+  orange: { fill: "#fff1e5", stroke: "#bc4c00", swatch: "#e16f24" },
+  red: { fill: "#ffebe9", stroke: "#cf222e", swatch: "#cf222e" },
+  purple: { fill: "#fbefff", stroke: "#8250df", swatch: "#8250df" },
+  transparent: { fill: "none", stroke: "none", swatch: "transparent" },
+} as const satisfies Record<string, PaletteEntry>;
 
 export type ColorToken = keyof typeof PALETTE;
 export const COLOR_TOKENS = Object.keys(PALETTE) as ColorToken[];

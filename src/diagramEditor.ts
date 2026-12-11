@@ -76,7 +76,7 @@ export class DiagramEditorProvider implements vscode.CustomTextEditorProvider {
   <span class="separator"></span>
   <button id="reset-route" title="Restore automatic route for selected connections">Reset route</button>
   <button id="delete" title="Delete selection (Delete / Backspace)">Delete</button>
-  <span class="hint">Double-click: add / edit text / add bend · Drag a port dot to connect · Shift+click: multi-select</span>
+  <span class="hint">Double-click: add / edit text / add bend · Drag a port dot to connect · Shift/Cmd+click: multi-select</span>
 </div>
 <div id="error" class="error" hidden></div>
 <div id="viewport" class="viewport" tabindex="-1">

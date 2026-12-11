@@ -269,8 +269,9 @@ const startTextEdit = (nodeId: string): void => {
   if (!node) return;
   editingNodeId = nodeId;
   textEditor.value = node.text;
-  textEditor.style.backgroundColor = PALETTE[node.color].fill;
-  textEditor.style.borderColor = PALETTE[node.color].stroke;
+  textEditor.classList.toggle("transparent", node.color === "transparent");
+  textEditor.style.backgroundColor = node.color === "transparent" ? "" : PALETTE[node.color].fill;
+  textEditor.style.borderColor = node.color === "transparent" ? "" : PALETTE[node.color].stroke;
   textEditor.hidden = false;
   render();
   textEditor.focus();
@@ -345,6 +346,8 @@ const toggle = (set: Set<string>, id: string): Set<string> => {
   return next;
 };
 
+const isMultiSelect = (event: PointerEvent): boolean => event.shiftKey || event.metaKey || event.ctrlKey;
+
 const handlePointerDown = (event: PointerEvent): void => {
   if (event.button !== 0 || !isReady) return;
   if (editingNodeId) finishTextEdit(true);
@@ -390,7 +393,7 @@ const handlePointerDown = (event: PointerEvent): void => {
   const nodeId = target?.closest("[data-node-id]")?.getAttribute("data-node-id");
   const edgeId = target?.closest("[data-edge-id]")?.getAttribute("data-edge-id");
   if (nodeId) {
-    if (event.shiftKey) selectedNodes = toggle(selectedNodes, nodeId);
+    if (isMultiSelect(event)) selectedNodes = toggle(selectedNodes, nodeId);
     else if (!selectedNodes.has(nodeId)) selectOnly([nodeId], []);
     const node = diagram.nodes.find((candidate) => candidate.id === nodeId);
     if (node && selectedNodes.size === 1) activeColor = node.color;
@@ -398,9 +401,9 @@ const handlePointerDown = (event: PointerEvent): void => {
       beginPointerInteraction(event, { kind: "movingNodes", origin: point, base: diagram, ids: new Set(selectedNodes) });
     }
   } else if (edgeId) {
-    if (event.shiftKey) selectedEdges = toggle(selectedEdges, edgeId);
+    if (isMultiSelect(event)) selectedEdges = toggle(selectedEdges, edgeId);
     else selectOnly([], [edgeId]);
-  } else if (!event.shiftKey) {
+  } else if (!isMultiSelect(event)) {
     selectOnly([], []);
   }
   render();
@@ -601,8 +604,8 @@ const buildPalette = (): void => {
     swatch.className = "swatch";
     swatch.title = token;
     swatch.dataset.color = token;
-    swatch.style.backgroundColor = PALETTE[token].fill;
-    swatch.style.borderColor = PALETTE[token].stroke;
+    swatch.classList.toggle("swatch-transparent", token === "transparent");
+    swatch.style.backgroundColor = PALETTE[token].swatch;
     paletteElement.append(swatch);
   }
   paletteElement.addEventListener("click", (event) => {

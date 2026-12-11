@@ -65,8 +65,27 @@ describe("serializeDiagram / parseDiagramDocument", () => {
 
     // THEN
     expect(svg).toContain('marker-end="url(#sd-arrow)"');
-    expect(svg).toContain('fill="#ffffff"');
+    expect(svg).toContain('fill="#f3f4f6"');
     expect(svg.match(/<rect [^>]*rx="4"/g)).toHaveLength(2);
+  });
+});
+
+describe("transparent nodes", () => {
+  it("should render without fill and border in the exported SVG but keep the text", () => {
+    // GIVEN
+    const diagram: Diagram = {
+      version: 1,
+      nodes: [{ id: "n1", x: 40, y: 40, text: "Just text", color: "transparent" }],
+      edges: [],
+    };
+
+    // WHEN
+    const svg = serializeDiagram(diagram);
+
+    // THEN
+    expect(svg).toMatch(/<rect [^>]*rx="4" fill="none" stroke="none"/);
+    expect(svg).toContain(">Just text</tspan>");
+    expect(parseDiagramDocument(svg)).toEqual({ ok: true, diagram });
   });
 });
 

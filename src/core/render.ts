@@ -16,6 +16,7 @@ import {
   LINE_HEIGHT,
   PALETTE,
   TEXT_COLOR,
+  TRANSPARENT_OUTLINE_COLOR,
   type Diagram,
   type DiagramNode,
 } from "./model.ts";
@@ -96,12 +97,21 @@ const renderNodeText = (node: DiagramNode, rect: Rect): string => {
   );
 };
 
+const nodeShapeAttributes = (node: DiagramNode, isInteractive: boolean): string => {
+  if (node.color !== "transparent") {
+    const colors = PALETTE[node.color];
+    return `fill="${colors.fill}" stroke="${colors.stroke}" stroke-width="1.5"`;
+  }
+  return isInteractive
+    ? `fill="transparent" stroke="${TRANSPARENT_OUTLINE_COLOR}" stroke-width="1" stroke-dasharray="4 3"`
+    : `fill="none" stroke="none"`;
+};
+
 const renderNode = (node: DiagramNode, rect: Rect, isInteractive: boolean): string => {
-  const colors = PALETTE[node.color];
   const attributes = isInteractive ? ` data-node-id="${escapeXml(node.id)}" class="sd-node"` : "";
   return (
     `<g${attributes}><rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" rx="4" ` +
-    `fill="${colors.fill}" stroke="${colors.stroke}" stroke-width="1.5"/>${renderNodeText(node, rect)}</g>`
+    `${nodeShapeAttributes(node, isInteractive)}/>${renderNodeText(node, rect)}</g>`
   );
 };
 

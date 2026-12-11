@@ -53,23 +53,35 @@ body {
   background: var(--vscode-panel-border, #8884);
 }
 
+.text-editor.transparent {
+  background: transparent;
+  border: 1px dashed #8c959f;
+}
+
 .palette {
   display: flex;
   gap: 4px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--vscode-foreground) 45%, transparent);
+  border-radius: 4px;
 }
 
 .toolbar .swatch {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--vscode-foreground) 70%, transparent);
+  border-radius: 3px;
+}
+
+.toolbar .swatch.swatch-transparent {
+  background-image: conic-gradient(#c8ccd1 25%, #ffffff 0 50%, #c8ccd1 0 75%, #ffffff 0);
+  background-size: 8px 8px;
 }
 
 .toolbar .swatch.active {
   outline: 2px solid var(--vscode-focusBorder, var(--sd-accent));
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .hint {

@@ -79,5 +79,5 @@ export const insertDiagram = async (): Promise<void> => {
   await writeEmptyDiagram(target);
   const isInserted = await editor.edit((builder) => builder.insert(editor.selection.active, `![${name}](${fileName})`));
   if (!isInserted) void vscode.window.showErrorMessage("Simple Diagram: could not insert the image link.");
-  await openDiagram(target, vscode.ViewColumn.Beside);
+  await openDiagram(target, vscode.ViewColumn.Active);
 };
