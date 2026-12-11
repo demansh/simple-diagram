@@ -49,6 +49,8 @@ export interface DiagramLayout {
 }
 
 export const STUB_LENGTH = 2 * GRID;
+export const ANCHOR_CORNER_MARGIN = GRID;
+export const ANCHOR_CENTER_SNAP = GRID;
 export const MANUAL_MIN_STUB = GRID;
 export const BEND_PENALTY = 40;
 export const CROSSING_PENALTY = 1000;
@@ -89,17 +91,25 @@ export const unionRects = (rects: readonly Rect[]): Rect | null => {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 };
 
-export const portPoint = (rect: Rect, side: Side): Point => {
+const isAlongX = (side: Side): boolean => side === "top" || side === "bottom";
+
+export const clampOffset = (rect: Rect, side: Side, offset: number): number => {
+  const limit = Math.max(0, (isAlongX(side) ? rect.width : rect.height) / 2 - ANCHOR_CORNER_MARGIN);
+  return Math.min(limit, Math.max(-limit, offset));
+};
+
+export const portPoint = (rect: Rect, side: Side, offset = 0): Point => {
   const center = rectCenter(rect);
+  const shift = clampOffset(rect, side, offset);
   switch (side) {
     case "top":
-      return { x: center.x, y: rect.y };
+      return { x: center.x + shift, y: rect.y };
     case "bottom":
-      return { x: center.x, y: rect.y + rect.height };
+      return { x: center.x + shift, y: rect.y + rect.height };
     case "left":
-      return { x: rect.x, y: center.y };
+      return { x: rect.x, y: center.y + shift };
     case "right":
-      return { x: rect.x + rect.width, y: center.y };
+      return { x: rect.x + rect.width, y: center.y + shift };
   }
 };
 
@@ -125,6 +135,14 @@ export const nearestSide = (rect: Rect, point: Point): Side => {
   const normalizedY = (point.y - center.y) / (rect.height / 2);
   if (Math.abs(normalizedX) > Math.abs(normalizedY)) return normalizedX > 0 ? "right" : "left";
   return normalizedY > 0 ? "bottom" : "top";
+};
+
+export const anchorAt = (rect: Rect, point: Point): { readonly side: Side; readonly offset: number } => {
+  const side = nearestSide(rect, point);
+  const center = rectCenter(rect);
+  const along = isAlongX(side) ? point.x - center.x : point.y - center.y;
+  const snapped = Math.abs(along) <= ANCHOR_CENTER_SNAP ? 0 : snapToGrid(along);
+  return { side, offset: clampOffset(rect, side, snapped) };
 };
 
 const flip = (orientation: Orientation): Orientation => (orientation === "horizontal" ? "vertical" : "horizontal");
@@ -282,8 +300,8 @@ export const edgeAnchors = (rects: ReadonlyMap<string, Rect>, edge: DiagramEdge)
   const endRect = rects.get(edge.to.node);
   if (!startRect || !endRect) return null;
   return {
-    start: portPoint(startRect, edge.from.side),
-    end: portPoint(endRect, edge.to.side),
+    start: portPoint(startRect, edge.from.side, edge.from.offset),
+    end: portPoint(endRect, edge.to.side, edge.to.offset),
     startSide: edge.from.side,
     endSide: edge.to.side,
     startRect,

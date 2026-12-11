@@ -50,6 +50,7 @@ export interface DiagramNode {
 export interface EdgeEnd {
   readonly node: string;
   readonly side: Side;
+  readonly offset: number;
 }
 
 export interface DiagramEdge {

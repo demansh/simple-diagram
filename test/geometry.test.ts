@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   MANUAL_MIN_STUB,
+  anchorAt,
+  portPoint,
   isRouteValid,
   layoutDiagram,
   nearestSide,
@@ -16,7 +18,7 @@ const node = (id: string, x: number, y: number, text = ""): DiagramNode => ({ id
 const twoNodeDiagram = (fromSide: Side, toSide: Side, second: Point = { x: 300, y: 200 }): Diagram => ({
   version: 1,
   nodes: [node("n1", 40, 40), node("n2", second.x, second.y)],
-  edges: [{ id: "e1", from: { node: "n1", side: fromSide }, to: { node: "n2", side: toSide }, segments: null }],
+  edges: [{ id: "e1", from: { node: "n1", side: fromSide, offset: 0 }, to: { node: "n2", side: toSide, offset: 0 }, segments: null }],
 });
 
 const isOrthogonal = (points: readonly Point[]): boolean =>
@@ -96,7 +98,7 @@ describe("auto routing", () => {
     // GIVEN
     const diagram: Diagram = {
       ...twoNodeDiagram("right", "left"),
-      edges: [{ id: "e1", from: { node: "n1", side: "right" }, to: { node: "n2", side: "left" }, segments: [0] }],
+      edges: [{ id: "e1", from: { node: "n1", side: "right", offset: 0 }, to: { node: "n2", side: "left", offset: 0 }, segments: [0] }],
     };
 
     // WHEN
@@ -147,7 +149,7 @@ describe("auto routing around obstacles", () => {
     const diagram: Diagram = {
       version: 1,
       nodes: [node("n1", 40, 40), node("n2", 320, 220), node("n3", 40, 220)],
-      edges: [{ id: "e1", from: { node: "n1", side: "bottom" }, to: { node: "n2", side: "left" }, segments: null }],
+      edges: [{ id: "e1", from: { node: "n1", side: "bottom", offset: 0 }, to: { node: "n2", side: "left", offset: 0 }, segments: null }],
     };
 
     // WHEN
@@ -165,5 +167,54 @@ describe("auto routing around obstacles", () => {
       );
     });
     expect(crossesBlocker).toBe(false);
+  });
+});
+
+describe("anchorAt / portPoint", () => {
+  const rect = { x: 0, y: 0, width: 200, height: 40 };
+
+  it("should snap the offset to the grid along the nearest side", () => {
+    // GIVEN / WHEN
+    const anchor = anchorAt(rect, { x: 163, y: 3 });
+
+    // THEN
+    expect(anchor).toEqual({ side: "top", offset: 60 });
+    expect(portPoint(rect, anchor.side, anchor.offset)).toEqual({ x: 160, y: 0 });
+  });
+
+  it("should stick to the center when the pointer is close to it", () => {
+    // GIVEN / WHEN / THEN
+    expect(anchorAt(rect, { x: 108, y: 39 })).toEqual({ side: "bottom", offset: 0 });
+  });
+
+  it("should keep the anchor away from the corners", () => {
+    // GIVEN / WHEN
+    const anchor = anchorAt(rect, { x: 199, y: 1 });
+
+    // THEN
+    expect(anchor.side).toBe("right");
+    expect(anchor.offset).toBe(-10);
+    expect(portPoint(rect, "top", 500)).toEqual({ x: 190, y: 0 });
+  });
+});
+
+describe("edges with anchor offsets", () => {
+  it("should start the route at the shifted port", () => {
+    // GIVEN
+    const diagram: Diagram = {
+      version: 1,
+      nodes: [node("n1", 40, 40, "a wide rectangle"), node("n2", 400, 200)],
+      edges: [
+        { id: "e1", from: { node: "n1", side: "bottom", offset: 40 }, to: { node: "n2", side: "left", offset: -10 }, segments: null },
+      ],
+    };
+
+    // WHEN
+    const route = layoutDiagram(diagram).routes.get("e1")!;
+
+    // THEN
+    expect(route.points[0]).toEqual({ x: 170, y: 80 });
+    expect(route.points.at(-1)).toEqual({ x: 400, y: 210 });
+    expect(isRouteValid(route.anchors, route.points, MANUAL_MIN_STUB)).toBe(true);
   });
 });

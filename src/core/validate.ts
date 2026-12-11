@@ -44,7 +44,9 @@ const toEdgeEnd = (value: unknown, label: string, nodeIds: ReadonlySet<string>):
   if (!isRecord(value)) return fail(`${label}: expected an object`);
   if (typeof value.node !== "string" || !nodeIds.has(value.node)) return fail(`${label}: unknown node`);
   if (!isSide(value.side)) return fail(`${label}: invalid side`);
-  return { node: value.node, side: value.side };
+  const offset = value.offset ?? 0;
+  if (!isFiniteNumber(offset)) return fail(`${label}: offset must be a number`);
+  return { node: value.node, side: value.side, offset };
 };
 
 const toSegments = (value: unknown, label: string): readonly number[] | null => {

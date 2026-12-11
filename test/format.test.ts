@@ -9,7 +9,7 @@ const sample = (text: string): Diagram => ({
     { id: "n1", x: 40, y: 40, text, color: "green" },
     { id: "n2", x: 300, y: 200, text: "B", color: "red" },
   ],
-  edges: [{ id: "e1", from: { node: "n1", side: "right" }, to: { node: "n2", side: "left" }, segments: null }],
+  edges: [{ id: "e1", from: { node: "n1", side: "right", offset: 0 }, to: { node: "n2", side: "left", offset: 0 }, segments: null }],
 });
 
 describe("serializeDiagram / parseDiagramDocument", () => {
@@ -96,6 +96,18 @@ describe("toDiagram", () => {
 
     // WHEN / THEN
     expect(toDiagram(raw).ok).toBe(false);
+  });
+
+  it("should default a missing anchor offset to the side center for older files", () => {
+    // GIVEN
+    const diagram = sample("A");
+    const raw = {
+      ...diagram,
+      edges: [{ id: "e1", from: { node: "n1", side: "right" }, to: { node: "n2", side: "left" }, segments: null }],
+    };
+
+    // WHEN / THEN
+    expect(toDiagram(raw)).toEqual({ ok: true, diagram });
   });
 
   it("should reject a newer format version", () => {

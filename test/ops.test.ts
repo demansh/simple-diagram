@@ -19,7 +19,7 @@ const node = (id: string, x: number, y: number, text = ""): DiagramNode => ({ id
 const connected = (): Diagram => ({
   version: 1,
   nodes: [node("n1", 40, 40), node("n2", 300, 200)],
-  edges: [{ id: "e1", from: { node: "n1", side: "right" }, to: { node: "n2", side: "left" }, segments: null }],
+  edges: [{ id: "e1", from: { node: "n1", side: "right", offset: 0 }, to: { node: "n2", side: "left", offset: 0 }, segments: null }],
 });
 
 const middleSegmentIndex = 1;
@@ -116,8 +116,8 @@ describe("addEdge", () => {
     const diagram = connected();
 
     // WHEN / THEN
-    expect(addEdge(diagram, { node: "n1", side: "top" }, { node: "n1", side: "left" })).toBeNull();
-    expect(addEdge(diagram, { node: "n1", side: "right" }, { node: "n2", side: "left" })).toBeNull();
+    expect(addEdge(diagram, { node: "n1", side: "top", offset: 0 }, { node: "n1", side: "left", offset: 0 })).toBeNull();
+    expect(addEdge(diagram, { node: "n1", side: "right", offset: 0 }, { node: "n2", side: "left", offset: 0 })).toBeNull();
   });
 
   it("should create an auto-routed edge with the next id", () => {
@@ -125,7 +125,7 @@ describe("addEdge", () => {
     const diagram = connected();
 
     // WHEN
-    const created = addEdge(diagram, { node: "n2", side: "top" }, { node: "n1", side: "bottom" });
+    const created = addEdge(diagram, { node: "n2", side: "top", offset: 0 }, { node: "n1", side: "bottom", offset: 0 });
 
     // THEN
     expect(created?.id).toBe("e2");
@@ -197,15 +197,31 @@ describe("reconnectEdge", () => {
     const withThird: Diagram = { ...moveEdgeSegment(connected(), "e1", middleSegmentIndex, 200)!, nodes: [...connected().nodes, node("n3", 300, 400)] };
 
     // WHEN
-    const reconnected = reconnectEdge(withThird, "e1", "to", { node: "n3", side: "top" });
+    const reconnected = reconnectEdge(withThird, "e1", "to", { node: "n3", side: "top", offset: 0 });
 
     // THEN
-    expect(reconnected?.edges[0]).toMatchObject({ to: { node: "n3", side: "top" }, segments: null });
+    expect(reconnected?.edges[0]).toMatchObject({ to: { node: "n3", side: "top", offset: 0 }, segments: null });
+  });
+
+  it("should keep the manual route when the end slides along the same side and the route stays valid", () => {
+    // GIVEN
+    const diagram = moveEdgeSegment(connected(), "e1", middleSegmentIndex, 200)!;
+
+    // WHEN
+    const moved = reconnectEdge(diagram, "e1", "to", { node: "n2", side: "left", offset: 10 });
+
+    // THEN
+    expect(moved?.edges[0]).toMatchObject({ to: { node: "n2", side: "left", offset: 10 }, segments: [200] });
+  });
+
+  it("should treat dropping the end on its current anchor as no change", () => {
+    // GIVEN / WHEN / THEN
+    expect(reconnectEdge(connected(), "e1", "to", { node: "n2", side: "left", offset: 0 })).toBeNull();
   });
 
   it("should reject connecting both ends to the same node", () => {
     // GIVEN / WHEN / THEN
-    expect(reconnectEdge(connected(), "e1", "to", { node: "n1", side: "top" })).toBeNull();
+    expect(reconnectEdge(connected(), "e1", "to", { node: "n1", side: "top", offset: 0 })).toBeNull();
   });
 });
 

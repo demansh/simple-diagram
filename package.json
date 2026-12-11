@@ -31,11 +31,6 @@
     ],
     "commands": [
       {
-        "command": "simpleDiagram.newDiagram",
-        "title": "New Diagram",
-        "category": "Simple Diagram"
-      },
-      {
         "command": "simpleDiagram.insertDiagram",
         "title": "Insert Diagram",
         "category": "Simple Diagram",

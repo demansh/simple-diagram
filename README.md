@@ -10,7 +10,7 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 
 - Rectangles with auto-size by text (monospace font, manual line breaks)
 - Fixed palette of 8 fill/border color pairs plus a transparent style for plain text labels
-- Orthogonal connectors with arrows, attached to side centers
+- Orthogonal connectors with arrows; attachment point can be moved along any side (snaps to grid and to the center)
 - Line jumps where connectors cross
 - Manual route editing: drag middle segments, double-click a connector to add a bend
 - Undo/redo, dirty state and save are handled by VS Code
@@ -19,12 +19,11 @@ In Markdown, reference the file with the standard image syntax, exactly like a P
 
 | Action                        | How                                                              |
 |-------------------------------|------------------------------------------------------------------|
-| New diagram                   | `Simple Diagram: New Diagram`                                    |
 | Insert into Markdown          | `Simple Diagram: Insert Diagram` (palette, editor title, context menu) |
 | Add rectangle                 | Double-click on empty canvas or `+ Rectangle`                    |
 | Edit text                     | Double-click a rectangle, `Enter` or `F2`; `Cmd/Ctrl+Enter` or click outside to commit, `Esc` to cancel |
 | Connect                       | Drag from a port dot (hover a rectangle) onto another rectangle  |
-| Re-attach connector end       | Select connector, drag its end circle                            |
+| Move / re-attach connector end | Select connector, drag its end circle along the side or onto another rectangle |
 | Bend connector                | Select connector, drag square handles; double-click to add a bend |
 | Color                         | Select rectangles and click a swatch                             |
 | Move                          | Drag, or arrow keys (`Shift` for larger steps)                   |
@@ -48,4 +47,4 @@ Press `F5` in VS Code to launch an Extension Development Host.
 - `src/core` — pure model, validation, geometry/routing, line jumps, SVG rendering, file format, edit operations
 - `src/webview` — interactive canvas
 - `src/diagramEditor.ts` — `CustomTextEditorProvider` bridging the webview and the text document
-- `src/commands.ts` — New / Insert Diagram commands
+- `src/commands.ts` — Insert Diagram command

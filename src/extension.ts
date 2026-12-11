@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { insertDiagram, newDiagram } from "./commands.ts";
+import { insertDiagram } from "./commands.ts";
 import { DiagramEditorProvider } from "./diagramEditor.ts";
 
 const runSafely =
@@ -20,7 +20,6 @@ export const activate = (context: vscode.ExtensionContext): void => {
       new DiagramEditorProvider(context.extensionUri),
       { supportsMultipleEditorsPerDocument: false },
     ),
-    vscode.commands.registerCommand("simpleDiagram.newDiagram", runSafely(newDiagram)),
     vscode.commands.registerCommand("simpleDiagram.insertDiagram", runSafely(insertDiagram)),
   );
 };

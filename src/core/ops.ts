@@ -145,7 +145,7 @@ export const setNodeColor = (diagram: Diagram, ids: ReadonlySet<string>, color: 
   nodes: diagram.nodes.map((node) => (ids.has(node.id) ? { ...node, color } : node)),
 });
 
-const sameEnd = (a: EdgeEnd, b: EdgeEnd): boolean => a.node === b.node && a.side === b.side;
+const sameEnd = (a: EdgeEnd, b: EdgeEnd): boolean => a.node === b.node && a.side === b.side && a.offset === b.offset;
 
 export const addEdge = (diagram: Diagram, from: EdgeEnd, to: EdgeEnd): Created | null => {
   if (from.node === to.node) return null;
@@ -159,8 +159,11 @@ export const reconnectEdge = (diagram: Diagram, id: string, endName: EdgeEndName
   if (!edge) return null;
   const otherEnd = endName === "from" ? edge.to : edge.from;
   if (otherEnd.node === end.node) return null;
-  const updated: DiagramEdge =
-    endName === "from" ? { ...edge, from: end, segments: null } : { ...edge, to: end, segments: null };
+  const previousEnd = endName === "from" ? edge.from : edge.to;
+  if (sameEnd(previousEnd, end)) return null;
+  const moved: DiagramEdge = endName === "from" ? { ...edge, from: end } : { ...edge, to: end };
+  const isSameSide = previousEnd.node === end.node && previousEnd.side === end.side;
+  const updated = isSameSide && isEdgeStillValid(diagram, moved) ? moved : { ...moved, segments: null };
   return { ...diagram, edges: diagram.edges.map((candidate) => (candidate.id === id ? updated : candidate)) };
 };
 

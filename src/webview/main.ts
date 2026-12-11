@@ -1,7 +1,7 @@
 import {
+  anchorAt,
   layoutDiagram,
   nearestSegmentIndex,
-  nearestSide,
   nodeRect,
   nodeSize,
   orientationAt,
@@ -74,6 +74,7 @@ type Interaction =
     };
 
 const PORT_RADIUS = 5;
+const END_HANDLE_RADIUS = 7;
 const HOVER_MARGIN = 8;
 const HANDLE_SIZE = 10;
 const SELECTION_OUTSET = 4;
@@ -166,7 +167,7 @@ const renderEdgeHandles = (edgeId: string, layout: DiagramLayout): string => {
     { point: end, name: "to" },
   ].map(
     ({ point, name }) =>
-      `<circle class="sd-end-handle" cx="${point.x}" cy="${point.y}" r="${PORT_RADIUS}" data-edge="${id}" data-edge-end="${name}"/>`,
+      `<circle class="sd-end-handle" cx="${point.x}" cy="${point.y}" r="${END_HANDLE_RADIUS}" data-edge="${id}" data-edge-end="${name}"/>`,
   );
   return [...segmentHandles, ...endHandles].join("");
 };
@@ -177,7 +178,8 @@ const renderConnectionPreview = (start: Point, pointer: Point, excludedNode: str
     return `<path class="sd-preview" d="${polylinePath([start, pointer])}"/>`;
   }
   const rect = nodeRect(target);
-  const port = portPoint(rect, nearestSide(rect, pointer));
+  const anchor = anchorAt(rect, pointer);
+  const port = portPoint(rect, anchor.side, anchor.offset);
   return (
     `<rect class="sd-target" x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" rx="4"/>` +
     `<circle class="sd-target-port" cx="${port.x}" cy="${port.y}" r="${PORT_RADIUS + 1}"/>` +
@@ -199,16 +201,16 @@ const renderOverlay = (layout: DiagramLayout): string => {
         `width="${rect.width + 2 * SELECTION_OUTSET}" height="${rect.height + 2 * SELECTION_OUTSET}" rx="6"/>`,
     );
   }
-  const [onlySelectedEdge] = selectedEdges;
-  if (selectedEdges.size === 1 && onlySelectedEdge && (interaction.kind === "idle" || interaction.kind === "movingSegment")) {
-    parts.push(renderEdgeHandles(onlySelectedEdge, layout));
-  }
   if (interaction.kind === "idle" && editingNodeId === null) {
     const portNodes = new Set([...(hoveredNode ? [hoveredNode] : []), ...(selectedNodes.size === 1 ? selectedNodes : [])]);
     for (const id of portNodes) {
       const rect = layout.rects.get(id);
       if (rect) parts.push(renderPorts(id, rect));
     }
+  }
+  const [onlySelectedEdge] = selectedEdges;
+  if (selectedEdges.size === 1 && onlySelectedEdge && (interaction.kind === "idle" || interaction.kind === "movingSegment")) {
+    parts.push(renderEdgeHandles(onlySelectedEdge, layout));
   }
   if (interaction.kind === "connecting") {
     const rect = layout.rects.get(interaction.fromNode);
@@ -219,7 +221,11 @@ const renderOverlay = (layout: DiagramLayout): string => {
     const edge = diagram.edges.find((candidate) => candidate.id === edgeId);
     const fixedEnd = edge ? (end === "from" ? edge.to : edge.from) : null;
     const rect = fixedEnd ? layout.rects.get(fixedEnd.node) : undefined;
-    if (fixedEnd && rect) parts.push(renderConnectionPreview(portPoint(rect, fixedEnd.side), interaction.pointer, fixedEnd.node));
+    if (fixedEnd && rect) {
+      parts.push(
+        renderConnectionPreview(portPoint(rect, fixedEnd.side, fixedEnd.offset), interaction.pointer, fixedEnd.node),
+      );
+    }
   }
   return parts.join("");
 };
@@ -445,8 +451,8 @@ const finishConnection = (fromNode: string, fromSide: Side, point: Point): void 
   if (!target) return;
   const created = addEdge(
     diagram,
-    { node: fromNode, side: fromSide },
-    { node: target.id, side: nearestSide(nodeRect(target), point) },
+    { node: fromNode, side: fromSide, offset: 0 },
+    { node: target.id, ...anchorAt(nodeRect(target), point) },
   );
   if (!created) return;
   selectOnly([], [created.id]);
@@ -456,7 +462,7 @@ const finishConnection = (fromNode: string, fromSide: Side, point: Point): void 
 const finishReconnection = (edgeId: string, end: EdgeEndName, point: Point): void => {
   const target = nodeAt(diagram, point);
   if (!target) return;
-  const updated = reconnectEdge(diagram, edgeId, end, { node: target.id, side: nearestSide(nodeRect(target), point) });
+  const updated = reconnectEdge(diagram, edgeId, end, { node: target.id, ...anchorAt(nodeRect(target), point) });
   if (updated) publish(updated);
 };
 
